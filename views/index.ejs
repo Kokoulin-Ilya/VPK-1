@@ -1,0 +1,149 @@
+<!-- Замените начало файла до первого списка на: -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список покупок</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shopping-cart"></i> Мой список покупок</h1>
+            <p class="subtitle">Не с бумажкой ведь ходить по магазину?</p>
+            <p class="db-info"><i class="fas fa-database"></i> Данные хранятся в PostgreSQL</p>
+        </header>
+        
+        <div class="app-container">
+            <!-- Форма добавления товара -->
+            <div class="add-item-form">
+                <h2><i class="fas fa-plus-circle"></i> Добавить новый товар</h2>
+                <form action="/add-item" method="POST">
+                    <div class="form-group">
+                        <input type="text" name="itemName" placeholder="Введите название товара" required>
+                        <button type="submit" class="btn-add">
+                            <i class="fas fa-plus"></i> Добавить в список
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Контейнер со списками -->
+            <div class="lists-container">
+                <!-- Список запланированных товаров -->
+                <div class="list-card planned">
+                    <div class="list-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Запланированные</h2>
+                        <span class="badge"><%= planned.length %></span>
+                    </div>
+                    
+                    <% if (planned.length > 0) { %>
+                        <ul class="item-list">
+                            <% planned.forEach(function(item) { %>
+                                <li class="item">
+                                    <span class="item-name"><%= item.name %></span>
+                                    <div class="item-actions">
+                                        <form action="/move-item" method="POST" class="inline-form">
+                                            <input type="hidden" name="itemId" value="<%= item.id %>">
+                                            <input type="hidden" name="fromList" value="planned">
+                                            <input type="hidden" name="toList" value="purchased">
+                                            <button type="submit" class="btn-action btn-purchased" title="Отметить как купленное">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <form action="/move-item" method="POST" class="inline-form">
+                                            <input type="hidden" name="itemId" value="<%= item.id %>">
+                                            <input type="hidden" name="fromList" value="planned">
+                                            <input type="hidden" name="toList" value="unavailable">
+                                            <button type="submit" class="btn-action btn-unavailable" title="Отметить как отсутствующее">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <p class="empty-list">Нет запланированных покупок</p>
+                    <% } %>
+                </div>
+
+                <!-- Список купленных товаров -->
+                <div class="list-card purchased">
+                    <div class="list-header">
+                        <h2><i class="fas fa-check-circle"></i> Купленные</h2>
+                        <span class="badge"><%= purchased.length %></span>
+                    </div>
+                    
+                    <% if (purchased.length > 0) { %>
+                        <ul class="item-list">
+                            <% purchased.forEach(function(item) { %>
+                                <li class="item">
+                                    <span class="item-name"><%= item.name %></span>
+                                    <div class="item-actions">
+                                        <form action="/move-item" method="POST" class="inline-form">
+                                            <input type="hidden" name="itemId" value="<%= item.id %>">
+                                            <input type="hidden" name="fromList" value="purchased">
+                                            <input type="hidden" name="toList" value="planned">
+                                            <button type="submit" class="btn-action btn-planned" title="Вернуть в запланированные">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <p class="empty-list">Нет купленных товаров</p>
+                    <% } %>
+                </div>
+
+                <!-- Список отсутствующих товаров -->
+                <div class="list-card unavailable">
+                    <div class="list-header">
+                        <h2><i class="fas fa-exclamation-circle"></i> Отсутствующие</h2>
+                        <span class="badge"><%= unavailable.length %></span>
+                    </div>
+                    
+                    <% if (unavailable.length > 0) { %>
+                        <ul class="item-list">
+                            <% unavailable.forEach(function(item) { %>
+                                <li class="item">
+                                    <span class="item-name"><%= item.name %></span>
+                                    <div class="item-actions">
+                                        <form action="/move-item" method="POST" class="inline-form">
+                                            <input type="hidden" name="itemId" value="<%= item.id %>">
+                                            <input type="hidden" name="fromList" value="unavailable">
+                                            <input type="hidden" name="toList" value="planned">
+                                            <button type="submit" class="btn-action btn-planned" title="Вернуть в запланированные">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <p class="empty-list">Нет отсутствующих товаров</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Кнопка очистки всех списков -->
+            <div class="clear-all-container">
+                <form action="/clear-all" method="POST" onsubmit="return confirm('Вы уверены, что хотите удалить все товары из базы данных?');">
+                    <button type="submit" class="btn-clear-all">
+                        <i class="fas fa-trash-alt"></i> Очистить все списки
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Простое приложение для списка покупок © 2023 | PostgreSQL Database</p>
+        </footer>
+    </div>
+</body>
+</html>
